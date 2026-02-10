@@ -137,14 +137,14 @@
  * @see {@link ControlBuilder} for field definition
  */
 
-import type { Plugin, IAgentRuntime } from '@elizaos/core';
+import type { Plugin, IAgentRuntime } from "@elizaos/core";
 
 // ============================================================================
 // TYPE EXPORTS
 // ============================================================================
 
 // Types - all interfaces and type definitions
-export * from './types.ts';
+export * from "./types.ts";
 
 // ============================================================================
 // BUILT-IN TYPES EXPORTS
@@ -157,22 +157,36 @@ export {
   registerBuiltinTypes,
   getBuiltinType,
   isBuiltinType,
-} from './builtins.ts';
+} from "./builtins.ts";
 
 // ============================================================================
 // VALIDATION EXPORTS
 // Field validation, type coercion, and custom type registration
 // ============================================================================
 
-export { validateField, formatValue, parseValue, matchesMimeType } from './validation.ts';
-export { registerTypeHandler, getTypeHandler, clearTypeHandlers } from './validation.ts';
+export {
+  validateField,
+  formatValue,
+  parseValue,
+  matchesMimeType,
+} from "./validation.ts";
+export {
+  registerTypeHandler,
+  getTypeHandler,
+  clearTypeHandlers,
+} from "./validation.ts";
 
 // ============================================================================
 // INTENT DETECTION EXPORTS
 // Two-tier intent detection (fast path + LLM fallback)
 // ============================================================================
 
-export { quickIntentDetect, isLifecycleIntent, isUXIntent, hasDataToExtract } from './intent.ts';
+export {
+  quickIntentDetect,
+  isLifecycleIntent,
+  isUXIntent,
+  hasDataToExtract,
+} from "./intent.ts";
 
 // ============================================================================
 // STORAGE EXPORTS
@@ -189,14 +203,18 @@ export {
   getSubmissions,
   getAutofillData,
   saveAutofillData,
-} from './storage.ts';
+} from "./storage.ts";
 
 // ============================================================================
 // EXTRACTION EXPORTS
 // LLM-based field extraction from natural language
 // ============================================================================
 
-export { llmIntentAndExtract, extractSingleField, detectCorrection } from './extraction.ts';
+export {
+  llmIntentAndExtract,
+  extractSingleField,
+  detectCorrection,
+} from "./extraction.ts";
 
 // ============================================================================
 // TTL & EFFORT EXPORTS
@@ -211,28 +229,64 @@ export {
   shouldConfirmCancel,
   formatTimeRemaining,
   formatEffort,
-} from './ttl.ts';
+} from "./ttl.ts";
 
 // ============================================================================
 // DEFAULTS EXPORTS
 // Sensible default value application
 // ============================================================================
 
-export { applyControlDefaults, applyFormDefaults, prettify } from './defaults.ts';
+export {
+  applyControlDefaults,
+  applyFormDefaults,
+  prettify,
+} from "./defaults.ts";
 
 // ============================================================================
 // BUILDER API EXPORTS
 // Fluent API for defining forms and controls
 // ============================================================================
 
-export { FormBuilder, ControlBuilder, Form, C } from './builder.ts';
+export { FormBuilder, ControlBuilder, Form, C } from "./builder.ts";
+
+// ============================================================================
+// JSON RENDER EXPORTS
+// Export forms as json-render specs for UI rendering
+// ============================================================================
+
+export {
+  toJsonRenderSpec,
+  sessionToJsonRenderData,
+  validateJsonRenderSpec,
+  withJsonRender,
+  // Comprehensive component mappings
+  DEFAULT_COMPONENT_MAP,
+  FORM_INPUT_COMPONENT_MAP,
+  A2UI_COMPONENT_MAP,
+  ADAPTIVE_CARDS_COMPONENT_MAP,
+  AGUI_COMPONENT_MAP,
+  OPENAPI_COMPONENT_MAP,
+  DISPLAY_COMPONENT_MAP,
+  LAYOUT_COMPONENT_MAP,
+  ACTION_COMPONENT_MAP,
+  NAVIGATION_COMPONENT_MAP,
+  FEEDBACK_COMPONENT_MAP,
+  FORM_COMPONENT_MAP,
+  INPUT_TYPE_MAP,
+  // Types
+  type JsonRenderSpec,
+  type JsonRenderElement,
+  type JsonRenderVisibilityCondition,
+  type JsonRenderCatalogConfig,
+  type ToJsonRenderSpecOptions,
+} from "./json-render.ts";
 
 // ============================================================================
 // SERVICE EXPORT
 // Central form management service
 // ============================================================================
 
-export { FormService } from './service.ts';
+export { FormService } from "./service.ts";
 
 // ============================================================================
 // COMPONENT EXPORTS
@@ -240,16 +294,23 @@ export { FormService } from './service.ts';
 // ============================================================================
 
 // Provider - injects form context into agent state
-export { formContextProvider } from './providers/context.ts';
+export { formContextProvider } from "./providers/context.ts";
 
 // Evaluator - extracts fields and handles intents
-export { formEvaluator } from './evaluators/extractor.ts';
+export { formEvaluator } from "./evaluators/extractor.ts";
 
 // Action - fast-path restore for stashed forms
-export { formRestoreAction } from './actions/restore.ts';
+export { formRestoreAction } from "./actions/restore.ts";
+
+// Actions - json-render UI integration
+export {
+  formUISubmitAction,
+  showFormUIAction,
+  jsonRenderActions,
+} from "./actions/json-render.ts";
 
 // Tasks - background processing for nudges and cleanup
-export { formNudgeWorker, processEntityNudges } from './tasks/nudge.ts';
+export { formNudgeWorker, processEntityNudges } from "./tasks/nudge.ts";
 
 // ============================================================================
 // PLUGIN DEFINITION
@@ -274,17 +335,17 @@ export { formNudgeWorker, processEntityNudges } from './tasks/nudge.ts';
  * 5. The agent (via REPLY) handles the conversation naturally
  */
 export const formPlugin: Plugin = {
-  name: 'form',
-  description: 'Agent-native conversational forms for data collection',
+  name: "form",
+  description: "Agent-native conversational forms for data collection",
 
   // Service for form management
   services: [
     // FormService is registered as a static class
     // It will be instantiated by the runtime
     {
-      serviceType: 'FORM',
+      serviceType: "FORM",
       start: async (runtime: IAgentRuntime) => {
-        const { FormService } = await import('./service.ts');
+        const { FormService } = await import("./service.ts");
         return FormService.start(runtime);
       },
     } as any,
@@ -294,10 +355,10 @@ export const formPlugin: Plugin = {
   providers: [
     // Import dynamically to avoid circular deps
     {
-      name: 'FORM_CONTEXT',
-      description: 'Provides context about active form sessions',
+      name: "FORM_CONTEXT",
+      description: "Provides context about active form sessions",
       get: async (runtime, message, state) => {
-        const { formContextProvider } = await import('./providers/context.ts');
+        const { formContextProvider } = await import("./providers/context.ts");
         return formContextProvider.get(runtime, message, state);
       },
     },
@@ -306,45 +367,134 @@ export const formPlugin: Plugin = {
   // Evaluator for field extraction
   evaluators: [
     {
-      name: 'form_evaluator',
-      description: 'Extracts form fields and handles form intents',
-      similes: ['FORM_EXTRACTION', 'FORM_HANDLER'],
+      name: "form_evaluator",
+      description: "Extracts form fields and handles form intents",
+      similes: ["FORM_EXTRACTION", "FORM_HANDLER"],
       examples: [],
       validate: async (runtime, message, state) => {
-        const { formEvaluator } = await import('./evaluators/extractor.ts');
+        const { formEvaluator } = await import("./evaluators/extractor.ts");
         return formEvaluator.validate(runtime, message, state);
       },
       handler: async (runtime, message, state) => {
-        const { formEvaluator } = await import('./evaluators/extractor.ts');
+        const { formEvaluator } = await import("./evaluators/extractor.ts");
         return formEvaluator.handler(runtime, message, state);
       },
     },
   ],
 
-  // Action for restoring stashed forms
+  // Actions for form management
   actions: [
+    // Restore stashed forms
     {
-      name: 'FORM_RESTORE',
-      similes: ['RESUME_FORM', 'CONTINUE_FORM'],
-      description: 'Restore a previously stashed form session',
+      name: "FORM_RESTORE",
+      similes: ["RESUME_FORM", "CONTINUE_FORM"],
+      description: "Restore a previously stashed form session",
       validate: async (runtime, message, state) => {
-        const { formRestoreAction } = await import('./actions/restore.ts');
+        const { formRestoreAction } = await import("./actions/restore.ts");
         return formRestoreAction.validate(runtime, message, state);
       },
       handler: async (runtime, message, state, options, callback) => {
-        const { formRestoreAction } = await import('./actions/restore.ts');
-        return formRestoreAction.handler(runtime, message, state, options, callback);
+        const { formRestoreAction } = await import("./actions/restore.ts");
+        return formRestoreAction.handler(
+          runtime,
+          message,
+          state,
+          options,
+          callback,
+        );
       },
       examples: [
         [
           {
-            name: '{{user1}}',
-            content: { text: 'Resume my form' },
+            name: "{{user1}}",
+            content: { text: "Resume my form" },
           },
           {
-            name: '{{agentName}}',
+            name: "{{agentName}}",
             content: {
-              text: 'I\'ve restored your form. Let\'s continue where you left off.',
+              text: "I've restored your form. Let's continue where you left off.",
+            },
+          },
+        ],
+      ],
+    },
+
+    // Show json-render UI form
+    {
+      name: "SHOW_FORM_UI",
+      similes: ["SHOW_UI", "OPEN_FORM", "DISPLAY_FORM", "FORM_INTERFACE"],
+      description:
+        "Generate and display a json-render spec for the active form",
+      validate: async (runtime, message, state) => {
+        const text = message.content?.text?.toLowerCase() || "";
+        return (
+          text.includes("show form") ||
+          text.includes("open form") ||
+          text.includes("form interface") ||
+          text.includes("ui")
+        );
+      },
+      handler: async (runtime, message, state, options, callback) => {
+        const { showFormUIAction } = await import("./actions/json-render.ts");
+        return showFormUIAction.handler(
+          runtime,
+          message,
+          state,
+          options,
+          callback,
+        );
+      },
+      examples: [
+        [
+          {
+            name: "{{user1}}",
+            content: { text: "Show me the form" },
+          },
+          {
+            name: "{{agentName}}",
+            content: {
+              text: "I've generated a form for you. You can fill it out below:",
+              metadata: { type: "json_render_form" },
+            },
+          },
+        ],
+      ],
+    },
+
+    // Handle UI form submission
+    {
+      name: "FORM_UI_SUBMIT",
+      similes: ["UI_FORM_SUBMIT", "FORM_SUBMISSION"],
+      description: "Process form submission from json-render UI",
+      validate: async (runtime, message, state) => {
+        const content = message.content;
+        if (typeof content !== "object" || content === null) return false;
+        const c = content as Record<string, unknown>;
+        return c.type === "form_submit" || c.type === "FORM_SUBMIT";
+      },
+      handler: async (runtime, message, state, options, callback) => {
+        const { formUISubmitAction } = await import("./actions/json-render.ts");
+        return formUISubmitAction.handler(
+          runtime,
+          message,
+          state,
+          options,
+          callback,
+        );
+      },
+      examples: [
+        [
+          {
+            name: "{{user1}}",
+            content: {
+              type: "form_submit",
+              values: { email: "user@example.com" },
+            },
+          },
+          {
+            name: "{{agentName}}",
+            content: {
+              text: "Thanks! I've saved your information.",
             },
           },
         ],
@@ -354,4 +504,3 @@ export const formPlugin: Plugin = {
 };
 
 export default formPlugin;
-
