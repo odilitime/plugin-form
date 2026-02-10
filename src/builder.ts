@@ -93,7 +93,9 @@ import type {
   FormControlDependency,
   FormDefinition,
   FormDefinitionHooks,
-} from './types.ts';
+} from "./types.ts";
+import type { ToJsonRenderSpecOptions, JsonRenderSpec } from "./json-render.ts";
+import { toJsonRenderSpec } from "./json-render.ts";
 
 // ============================================================================
 // CONTROL BUILDER
@@ -134,37 +136,138 @@ export class ControlBuilder {
 
   /** Create a text field */
   static text(key: string): ControlBuilder {
-    return new ControlBuilder(key).type('text');
+    return new ControlBuilder(key).type("text");
   }
 
   /** Create an email field */
   static email(key: string): ControlBuilder {
-    return new ControlBuilder(key).type('email');
+    return new ControlBuilder(key).type("email");
   }
 
   /** Create a number field */
   static number(key: string): ControlBuilder {
-    return new ControlBuilder(key).type('number');
+    return new ControlBuilder(key).type("number");
   }
 
   /** Create a boolean (yes/no) field */
   static boolean(key: string): ControlBuilder {
-    return new ControlBuilder(key).type('boolean');
+    return new ControlBuilder(key).type("boolean");
   }
 
   /** Create a select field with options */
   static select(key: string, options: FormControlOption[]): ControlBuilder {
-    return new ControlBuilder(key).type('select').options(options);
+    return new ControlBuilder(key).type("select").options(options);
   }
 
   /** Create a date field */
   static date(key: string): ControlBuilder {
-    return new ControlBuilder(key).type('date');
+    return new ControlBuilder(key).type("date");
   }
 
   /** Create a file upload field */
   static file(key: string): ControlBuilder {
-    return new ControlBuilder(key).type('file');
+    return new ControlBuilder(key).type("file");
+  }
+
+  /** Create a password field */
+  static password(key: string): ControlBuilder {
+    return new ControlBuilder(key).type("password");
+  }
+
+  /** Create a telephone field */
+  static tel(key: string): ControlBuilder {
+    return new ControlBuilder(key).type("tel");
+  }
+
+  /** Create a URL field */
+  static url(key: string): ControlBuilder {
+    return new ControlBuilder(key).type("url");
+  }
+
+  /** Create a search field */
+  static search(key: string): ControlBuilder {
+    return new ControlBuilder(key).type("search");
+  }
+
+  /** Create a color picker field */
+  static color(key: string): ControlBuilder {
+    return new ControlBuilder(key).type("color");
+  }
+
+  /** Create a range/slider field */
+  static range(key: string): ControlBuilder {
+    return new ControlBuilder(key).type("range");
+  }
+
+  /** Create a switch/toggle field */
+  static switch(key: string): ControlBuilder {
+    return new ControlBuilder(key).type("switch");
+  }
+
+  /** Create a radio button group */
+  static radio(key: string, options: FormControlOption[]): ControlBuilder {
+    return new ControlBuilder(key).type("radio").options(options);
+  }
+
+  /** Create a checkbox group */
+  static checkboxGroup(
+    key: string,
+    options: FormControlOption[],
+  ): ControlBuilder {
+    return new ControlBuilder(key).type("checkboxgroup").options(options);
+  }
+
+  /** Create a multi-select field */
+  static multiSelect(
+    key: string,
+    options: FormControlOption[],
+  ): ControlBuilder {
+    return new ControlBuilder(key).type("multiselect").options(options);
+  }
+
+  /** Create a date-time field */
+  static dateTime(key: string): ControlBuilder {
+    return new ControlBuilder(key).type("datetime");
+  }
+
+  /** Create a time field */
+  static time(key: string): ControlBuilder {
+    return new ControlBuilder(key).type("time");
+  }
+
+  /** Create an image upload field */
+  static image(key: string): ControlBuilder {
+    return new ControlBuilder(key).type("image");
+  }
+
+  /** Create a textarea field */
+  static textarea(key: string): ControlBuilder {
+    return new ControlBuilder(key).type("textarea");
+  }
+
+  /** Create a rich text editor field */
+  static richText(key: string): ControlBuilder {
+    return new ControlBuilder(key).type("richtext");
+  }
+
+  /** Create a markdown editor field */
+  static markdown(key: string): ControlBuilder {
+    return new ControlBuilder(key).type("markdown");
+  }
+
+  /** Create a rating field */
+  static rating(key: string): ControlBuilder {
+    return new ControlBuilder(key).type("rating");
+  }
+
+  /** Create an OTP input field */
+  static otp(key: string): ControlBuilder {
+    return new ControlBuilder(key).type("otp");
+  }
+
+  /** Create a signature pad field */
+  static signature(key: string): ControlBuilder {
+    return new ControlBuilder(key).type("signature");
   }
 
   // ═══ TYPE ═══
@@ -242,6 +345,12 @@ export class ControlBuilder {
   /** Set maximum string length */
   maxLength(n: number): this {
     this.control.maxLength = n;
+    return this;
+  }
+
+  /** Set step increment for number/range inputs */
+  step(n: number): this {
+    this.control.step = n;
     return this;
   }
 
@@ -333,7 +442,11 @@ export class ControlBuilder {
   }
 
   /** Set dependency on another field */
-  dependsOn(field: string, condition: FormControlDependency['condition'] = 'exists', value?: unknown): this {
+  dependsOn(
+    field: string,
+    condition: FormControlDependency["condition"] = "exists",
+    value?: unknown,
+  ): this {
     this.control.dependsOn = { field, condition, value };
     return this;
   }
@@ -378,10 +491,24 @@ export class ControlBuilder {
     return this;
   }
 
+  /** Set number of rows for textarea (default: 4) */
+  rows(n: number): this {
+    this.control.ui = { ...this.control.ui, rows: n };
+    return this;
+  }
+
   // ═══ I18N ═══
 
   /** Add localized text for a locale */
-  i18n(locale: string, translations: { label?: string; description?: string; askPrompt?: string; helpText?: string }): this {
+  i18n(
+    locale: string,
+    translations: {
+      label?: string;
+      description?: string;
+      askPrompt?: string;
+      helpText?: string;
+    },
+  ): this {
     this.control.i18n = { ...this.control.i18n, [locale]: translations };
     return this;
   }
@@ -408,7 +535,7 @@ export class ControlBuilder {
     const control: FormControl = {
       key: this.control.key!,
       label: this.control.label || prettify(this.control.key!),
-      type: this.control.type || 'text',
+      type: this.control.type || "text",
       ...this.control,
     };
 
@@ -556,7 +683,11 @@ export class FormBuilder {
   // ═══ TTL ═══
 
   /** Configure TTL (time-to-live) settings */
-  ttl(config: { minDays?: number; maxDays?: number; effortMultiplier?: number }): this {
+  ttl(config: {
+    minDays?: number;
+    maxDays?: number;
+    effortMultiplier?: number;
+  }): this {
     this.form.ttl = { ...this.form.ttl, ...config };
     return this;
   }
@@ -637,7 +768,10 @@ export class FormBuilder {
   // ═══ I18N ═══
 
   /** Add localized form text */
-  i18n(locale: string, translations: { name?: string; description?: string }): this {
+  i18n(
+    locale: string,
+    translations: { name?: string; description?: string },
+  ): this {
     this.form.i18n = { ...this.form.i18n, [locale]: translations };
     return this;
   }
@@ -668,6 +802,42 @@ export class FormBuilder {
     };
 
     return form;
+  }
+
+  // ═══ JSON RENDER EXPORT ═══
+
+  /**
+   * Export this form as a json-render spec for UI rendering.
+   *
+   * This converts the form definition into a JSON spec that can be rendered
+   * by json-render's Renderer component, enabling visual form UIs alongside
+   * the conversational interface.
+   *
+   * @param options - Spec generation options including catalog and layout
+   * @returns A json-render spec with root element and element map
+   *
+   * @example
+   * ```typescript
+   * const spec = form.toJsonRenderSpec({
+   *   catalog: '@json-render/react',
+   *   layout: 'card',
+   *   includeSubmit: true,
+   *   submitLabel: 'Register'
+   * });
+   *
+   * // Use with json-render React
+   * import { Renderer } from '@json-render/react';
+   *
+   * function MyApp() {
+   *   return <Renderer spec={spec} registry={registry} />;
+   * }
+   * ```
+   *
+   * @see https://json-render.dev/docs/specs
+   */
+  toJsonRenderSpec(options: ToJsonRenderSpecOptions): JsonRenderSpec {
+    const form = this.build();
+    return toJsonRenderSpec(form, options);
   }
 }
 
@@ -702,7 +872,5 @@ export const C = ControlBuilder;
  * @example prettify('email-address') // "Email Address"
  */
 function prettify(key: string): string {
-  return key
-    .replace(/[-_]/g, ' ')
-    .replace(/\b\w/g, (c) => c.toUpperCase());
+  return key.replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
